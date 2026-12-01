@@ -1,4 +1,4 @@
-# Quintal da Amora — Plataforma do Evento
+# Quintal da Amora Platform — Plataforma do Evento
 
 Plataforma web para gestão e engajamento dos visitantes do evento **Quintal da Amora**.
 
