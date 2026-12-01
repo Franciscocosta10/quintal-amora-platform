@@ -36,22 +36,30 @@
 
 ## Vulnerabilidades em dependências (risco conhecido)
 
-O painel de vulnerabilidades do New Relic e o `npm audit --omit=dev` apontam alertas em dependências de produção do backend: 2 críticos e 6 altos no `npm audit`, em novembro de 2026. Os alertas estão em bibliotecas de terceiros, não no código do projeto, e cada um foi analisado:
+Na versão 1.0.0, o painel de vulnerabilidades do New Relic e o `npm audit --omit=dev` apontavam alertas em dependências de produção do backend: 2 críticos e 6 altos no `npm audit` (contagem por pacote). Todos estavam em bibliotecas de terceiros, não no código do projeto.
 
-| Pacote | Origem | Vulnerabilidade | Por que não afeta o projeto hoje |
+### Corrigidos (novembro de 2026)
+
+| Pacote | Vulnerabilidade | Correção |
+|---|---|---|
+| `proxy-addr` (crítico) | Falsificação de IP quando o proxy confiável é configurado por sub-rede | Remoção do `sails-hook-sockets`, que trazia a versão 1.1.5, e atualização da cópia do Express para a 2.0.8 |
+| `engine.io` | Negação de serviço (DoS) no protocolo do WebSocket | Remoção do `sails-hook-sockets`. O projeto não usa WebSocket: os avisos chegam por polling (a cada 20 s) |
+| `nodemailer` | Negação de serviço e entrega para outro domínio ao interpretar endereços | Atualização da versão 9 para a 10, que só passou a exigir Node.js 20 ou mais novo |
+| `body-parser` | Negação de serviço com corpo comprimido | `overrides` no `package.json` para a 1.20.9 (o Skipper, do Sails, fixa a 1.20.5) |
+| `compression` | Negação de serviço por vazamento de memória quando a conexão fecha antes do fim | `overrides` no `package.json` para a 1.8.2 (o Sails fixa a 1.8.1) |
+| `brace-expansion` | Negação de serviço com padrão de texto muito grande | Atualização dentro da mesma versão principal |
+
+A correção foi conferida com os testes unitários e subindo a API contra um PostgreSQL e um servidor SMTP de teste: cadastro, login, permissões, filtros, compressão das respostas e envio do e-mail de recuperação de senha funcionaram como antes. A única diferença é que o endereço `/socket.io` deixou de existir.
+
+### Risco conhecido
+
+| Pacote | Origem | Vulnerabilidade | Por que não foi corrigido |
 |---|---|---|---|
-| `proxy-addr` (crítico) | `sails-hook-sockets` | Falsificação de IP quando o proxy confiável é configurado por sub-rede | O `trustProxy` não está ativado e o projeto não usa WebSocket |
-| `engine.io` | `sails-hook-sockets` | Negação de serviço (DoS) no protocolo do WebSocket | O frontend não abre conexão por socket. Os avisos chegam por polling (a cada 20 s) |
-| `body-parser`, `compression`, `sails` | Sails 1 | Negação de serviço em configurações ou situações específicas | O limite de tamanho das requisições segue o padrão. O risco é de indisponibilidade, sem vazamento de dados |
-| `nodemailer` 9 | dependência direta | Acesso indevido a arquivo ou URL ao montar anexos | O único e-mail enviado (recuperação de senha) tem conteúdo fixo, sem anexos |
-| `brace-expansion` | ferramentas internas das dependências | Negação de serviço com padrão de texto muito grande | Não recebe entrada do usuário |
-
-**Decisão:** o risco foi aceito para a versão 1.0.0. Para a maioria desses alertas, a única correção oferecida pelo `npm audit` é voltar para o Sails 0.12, uma versão antiga e sem suporte. O `npm audit fix` também trocaria versões internas do Waterline (o ORM), o que poderia quebrar o acesso ao banco perto da entrega.
+| `qs` (moderado) | Express e Waterline | Negação de serviço e limite de itens contornável ao ler a query string | A correção exige a versão 6.16, acima do que o Express (`~6.15.1`) e o Waterline (6.15.2 fixa) declaram. Forçar essa versão poderia mudar a leitura dos filtros da API. O risco é de indisponibilidade, sem vazamento de dados |
 
 **Próximos passos:**
-1. Atualizar o `nodemailer` para a versão 10 e testar de novo o envio da recuperação de senha.
-2. Desativar o hook de sockets do Sails, que não é usado. Isso remove as dependências `proxy-addr` e `engine.io`.
-3. Atualizar o Sails quando sair uma versão 1.x com as dependências corrigidas.
+1. Atualizar o Express e o Waterline quando eles aceitarem o `qs` 6.16.
+2. Se um dia o projeto usar WebSocket, reinstalar o `sails-hook-sockets` em uma versão corrigida.
 
 ## LGPD
 
