@@ -34,6 +34,9 @@ module.exports = {
   exits: {
     success: {
       description: 'Lista de atividades retornada com sucesso.'
+    },
+    badRequest: {
+      responseType: 'badRequest'
     }
   },
 
