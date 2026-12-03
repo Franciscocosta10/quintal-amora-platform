@@ -1,11 +1,12 @@
 /**
  * Painel esquerdo comum às telas de acesso (marca, boas-vindas e
  * destaques). `children` é o cartão da direita. No celular o painel some
- * e sobra só o cartão.
+ * e a logo e o nome do evento aparecem em cima do cartão.
  */
 
 import SakuraDecoration from './decoration';
 import { Flower2 } from 'lucide-react';
+import logoAmora from '../../assets/quintal/logo-amora.webp';
 
 const DESTAQUES = [
   {
@@ -82,8 +83,27 @@ export default function AuthLayout({ children }) {
       </aside>
 
       {/* Painel direito — conteúdo específico de cada tela */}
-      <main className="flex flex-1 items-center justify-center px-6 py-12">
-        <div className="w-full max-w-sm">{children}</div>
+      <main className="relative flex flex-1 items-center justify-center overflow-hidden bg-gradient-to-b from-amora-100 via-amora-50 to-amora-50 px-6 py-10 lg:bg-none lg:py-12">
+        <SakuraDecoration className="pointer-events-none absolute -left-6 top-0 h-48 w-64 lg:hidden" />
+        <SakuraDecoration className="pointer-events-none absolute bottom-0 right-0 h-48 w-64 rotate-180 opacity-50 lg:hidden" />
+
+        <div className="relative z-10 w-full max-w-sm">
+          {/* Marca no celular, onde o painel esquerdo some */}
+          <div className="font-destaque mb-8 flex flex-col items-center text-center lg:hidden">
+            <img
+              src={logoAmora}
+              alt=""
+              className="h-20 w-20 rounded-full border-4 border-white object-cover shadow-md shadow-amora-200"
+            />
+            <p className="mt-3 flex items-baseline gap-1.5 text-xl font-bold">
+              <span className="text-plum-900">Quintal</span>
+              <span className="com-icone text-amora-600">da Amora <Flower2 size="1em" aria-hidden="true" /></span>
+            </p>
+            <p className="mt-0.5 text-xs text-gray-600">Cultura geek e otaku</p>
+          </div>
+
+          {children}
+        </div>
       </main>
     </div>
   );
